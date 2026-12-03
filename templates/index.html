@@ -8,11 +8,11 @@
     *{box-sizing:border-box;margin:0;padding:0}
     body{font-family:'Segoe UI',Arial,sans-serif;background:#0d1117;min-height:100vh;color:#c9d1d9}
 
-    header{background:linear-gradient(135deg,#0d1f3c,#1a2f5a);color:#e6edf3;padding:24px 40px;border-bottom:1px solid #21262d;box-shadow:0 4px 20px rgba(0,0,0,.4)}
+    header{background:linear-gradient(135deg,#0d1f3c,#1a2f5a);color:#e6edf3;padding:24px 40px;border-bottom:1px solid #21262d;box-shadow:0 4px 20px rgba(0,0,0,.4);position:relative}
     header h1{font-size:1.6rem;font-weight:700;letter-spacing:.5px;color:#e6edf3}
     header p{font-size:.85rem;color:#8b949e;margin-top:4px}
 
-    .container{max-width:1200px;margin:32px auto;padding:0 20px}
+    .container{max-width:1800px;margin:32px auto;padding:0 32px}
 
     .card{background:#161b22;border:1px solid #21262d;border-radius:12px;padding:28px;box-shadow:0 4px 24px rgba(0,0,0,.4);margin-bottom:24px}
     .card h2{font-size:1.05rem;color:#58a6ff;margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid #21262d}
@@ -103,15 +103,15 @@
 
     /* ── Generic data table ── */
     .data-table-wrap{overflow-x:auto;border-radius:8px;border:1px solid #21262d}
-    .data-table{width:100%;border-collapse:collapse;font-size:.8rem;white-space:nowrap}
-    .data-table thead th{background:#161b22;color:#8b949e;padding:10px 12px;text-align:left;font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid #21262d;position:sticky;top:0;z-index:2;user-select:none}
+    .data-table{width:100%;border-collapse:collapse;font-size:.76rem;white-space:nowrap}
+    .data-table thead th{background:#161b22;color:#8b949e;padding:8px 8px;text-align:left;font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid #21262d;position:sticky;top:0;z-index:2;user-select:none}
     .data-table thead th.sortable{cursor:pointer;transition:color .2s}
     .data-table thead th.sortable:hover{color:#58a6ff}
     .data-table thead th.sort-asc::after{content:' ▲';color:#58a6ff;font-size:.65rem}
     .data-table thead th.sort-desc::after{content:' ▼';color:#58a6ff;font-size:.65rem}
     .data-table tbody tr{transition:background .15s}
     .data-table tbody tr:hover td{background:#1c2128}
-    .data-table tbody td{padding:8px 12px;border-bottom:1px solid #21262d;color:#c9d1d9}
+    .data-table tbody td{padding:6px 8px;border-bottom:1px solid #21262d;color:#c9d1d9}
     .data-table .num-cell{text-align:right;font-variant-numeric:tabular-nums}
     .data-table .center-cell{text-align:center}
 
@@ -143,6 +143,18 @@
 
     /* ── Summary tab specific ── */
     .summary-table thead th{min-width:90px}
+    .daily-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+    .daily-btn{padding:6px 12px;border:1px solid #30363d;background:#161b22;color:#c9d1d9;border-radius:6px;font-size:.78rem;cursor:pointer}
+    .daily-btn:hover{border-color:#58a6ff;color:#58a6ff}
+    .daily-hint{font-size:.75rem;color:#6e7681;margin-left:4px}
+    .daily-month{cursor:pointer;background:#0d1f3c}
+    .daily-month:hover td{background:#132c52 !important}
+    .daily-month td{font-weight:700;color:#58a6ff}
+    .daily-caret{display:inline-block;width:14px;color:#58a6ff}
+    .daily-day td:first-child{padding-left:30px;color:#c9d1d9}
+    html[data-theme="light"] .daily-btn{background:#f6f8fa;color:#24292f;border-color:#d0d7de}
+    html[data-theme="light"] .daily-month{background:#ddf4ff}
+    html[data-theme="light"] .daily-month:hover td{background:#cfe9ff !important}
     .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:20px}
     .kpi-card{background:#0d1117;border:1px solid #21262d;border-radius:10px;padding:16px}
     .kpi-card .kpi-label{font-size:.75rem;color:#6e7681;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
@@ -159,12 +171,108 @@
     ::-webkit-scrollbar-track{background:#0d1117}
     ::-webkit-scrollbar-thumb{background:#30363d;border-radius:3px}
     ::-webkit-scrollbar-thumb:hover{background:#484f58}
+
+    /* ── Theme toggle button ── */
+    .theme-toggle{position:absolute;top:50%;right:40px;transform:translateY(-50%);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:20px;color:#e6edf3;padding:6px 14px;font-size:.82rem;cursor:pointer;transition:all .2s;white-space:nowrap}
+    .theme-toggle:hover{background:rgba(255,255,255,.2)}
+
+    /* ── Light mode overrides ── */
+    html[data-theme="light"]{color-scheme:light}
+    html[data-theme="light"] body{background:#f6f8fa;color:#24292f}
+    html[data-theme="light"] header{background:linear-gradient(135deg,#0550ae,#0969da);border-bottom-color:#d0d7de}
+    html[data-theme="light"] header h1{color:#ffffff}
+    html[data-theme="light"] header p{color:rgba(255,255,255,.75)}
+    html[data-theme="light"] .theme-toggle{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.35);color:#fff}
+    html[data-theme="light"] .theme-toggle:hover{background:rgba(255,255,255,.35)}
+    html[data-theme="light"] .card{background:#ffffff;border-color:#d0d7de;box-shadow:0 4px 24px rgba(0,0,0,.08)}
+    html[data-theme="light"] .card h2{color:#0969da;border-bottom-color:#d0d7de}
+    html[data-theme="light"] #auto-banner{background:#dafbe1;border-color:#2da44e;color:#1a7f37}
+    html[data-theme="light"] #auto-banner strong{color:#1a7f37}
+    html[data-theme="light"] #auto-banner span{color:#57606a}
+    html[data-theme="light"] .upload-zone{background:#f6f8fa;border-color:#d0d7de}
+    html[data-theme="light"] .upload-zone:hover,html[data-theme="light"] .upload-zone.drag-over{border-color:#0969da;background:#ddf4ff}
+    html[data-theme="light"] .upload-zone.has-file{border-color:#2da44e;background:#dafbe1}
+    html[data-theme="light"] .upload-zone.auto-mode{border-color:#2da44e;background:#dafbe1}
+    html[data-theme="light"] .upload-zone .label{color:#0969da}
+    html[data-theme="light"] .upload-zone .hint{color:#57606a}
+    html[data-theme="light"] .upload-zone .fname{color:#1a7f37}
+    html[data-theme="light"] .upload-zone .auto-label{color:#57606a}
+    html[data-theme="light"] .badge-pdf{background:#ffebe9;color:#cf222e;border-color:#ff8182}
+    html[data-theme="light"] .badge-excel{background:#dafbe1;color:#1a7f37;border-color:#2da44e}
+    html[data-theme="light"] .badge-auto{background:#dafbe1;color:#1a7f37;border-color:#2da44e}
+    html[data-theme="light"] #progress-wrap .progress-bar-bg{background:#d0d7de}
+    html[data-theme="light"] .step{background:#eaeef2;color:#57606a}
+    html[data-theme="light"] .step.done{background:#dafbe1;color:#1a7f37}
+    html[data-theme="light"] .step.active{background:#ddf4ff;color:#0969da}
+    html[data-theme="light"] #progress-text{color:#57606a}
+    html[data-theme="light"] .source-uploaded{background:#ddf4ff;color:#0969da;border-color:#0969da}
+    html[data-theme="light"] .source-auto{background:#dafbe1;color:#1a7f37;border-color:#2da44e}
+    html[data-theme="light"] .stat-box{background:#f6f8fa;border-color:#d0d7de}
+    html[data-theme="light"] .stat-box .num{color:#24292f}
+    html[data-theme="light"] .stat-box .lbl{color:#57606a}
+    html[data-theme="light"] .stat-box.green .num{color:#1a7f37}
+    html[data-theme="light"] .stat-box.red .num{color:#cf222e}
+    html[data-theme="light"] .new-records-table th{background:#eaeef2;color:#24292f;border-bottom-color:#d0d7de}
+    html[data-theme="light"] .new-records-table td{border-bottom-color:#d0d7de;color:#24292f}
+    html[data-theme="light"] .new-records-table tr:hover td{background:#f6f8fa}
+    html[data-theme="light"] .section-title{color:#0969da}
+    html[data-theme="light"] .notice{background:#fff8c5;border-color:#d4a72c;color:#7d4e00}
+    html[data-theme="light"] .profit-pos{color:#1a7f37}
+    html[data-theme="light"] .profit-neg{color:#cf222e}
+    html[data-theme="light"] .tab-bar{border-bottom-color:#d0d7de}
+    html[data-theme="light"] .tab-btn{color:#57606a}
+    html[data-theme="light"] .tab-btn:hover{color:#24292f;background:#eaeef2}
+    html[data-theme="light"] .tab-btn.active{color:#0969da;border-bottom-color:#0969da;background:#ddf4ff}
+    html[data-theme="light"] .filter-row input,html[data-theme="light"] .filter-row select{background:#ffffff;border-color:#d0d7de;color:#24292f}
+    html[data-theme="light"] .filter-row input:focus,html[data-theme="light"] .filter-row select:focus{border-color:#0969da}
+    html[data-theme="light"] .filter-row select option{background:#ffffff;color:#24292f}
+    html[data-theme="light"] .filter-info{color:#57606a}
+    html[data-theme="light"] .btn-reset{background:#f6f8fa;border-color:#d0d7de;color:#57606a}
+    html[data-theme="light"] .btn-reset:hover{border-color:#0969da;color:#24292f}
+    html[data-theme="light"] .data-table-wrap{border-color:#d0d7de}
+    html[data-theme="light"] .data-table thead th{background:#f6f8fa;color:#57606a;border-bottom-color:#d0d7de}
+    html[data-theme="light"] .data-table thead th.sortable:hover{color:#0969da}
+    html[data-theme="light"] .data-table thead th.sort-asc::after,html[data-theme="light"] .data-table thead th.sort-desc::after{color:#0969da}
+    html[data-theme="light"] .data-table tbody tr:hover td{background:#f0f6ff}
+    html[data-theme="light"] .data-table tbody td{border-bottom-color:#d0d7de;color:#24292f}
+    html[data-theme="light"] .row-balance td{background:#dafbe1!important;color:#1a7f37}
+    html[data-theme="light"] .row-balance:hover td{background:#c6efce!important}
+    html[data-theme="light"] .row-even td{background:#ffffff}
+    html[data-theme="light"] .row-odd td{background:#f6f8fa}
+    html[data-theme="light"] .val-pos{color:#1a7f37}
+    html[data-theme="light"] .val-neg{color:#cf222e}
+    html[data-theme="light"] .val-blue{color:#0969da}
+    html[data-theme="light"] .val-gold{color:#b45309}
+    html[data-theme="light"] .val-red{color:#cf222e}
+    html[data-theme="light"] .type-buy{background:#dafbe1;color:#1a7f37;border-color:#2da44e}
+    html[data-theme="light"] .type-sell{background:#ffebe9;color:#cf222e;border-color:#ff8182}
+    html[data-theme="light"] .type-balance{background:#ddf4ff;color:#0969da;border-color:#54aeff}
+    html[data-theme="light"] .type-other{background:#eaeef2;color:#57606a;border-color:#d0d7de}
+    html[data-theme="light"] .page-btn{background:#f6f8fa;border-color:#d0d7de;color:#57606a}
+    html[data-theme="light"] .page-btn:hover{border-color:#0969da;color:#24292f}
+    html[data-theme="light"] .page-btn.active{background:#0969da;border-color:#0969da;color:#fff}
+    html[data-theme="light"] .page-info{color:#57606a}
+    html[data-theme="light"] .kpi-card{background:#f6f8fa;border-color:#d0d7de}
+    html[data-theme="light"] .kpi-card .kpi-label{color:#57606a}
+    html[data-theme="light"] .kpi-card .kpi-value{color:#24292f}
+    html[data-theme="light"] .kpi-card.kpi-green .kpi-value{color:#1a7f37}
+    html[data-theme="light"] .kpi-card.kpi-red .kpi-value{color:#cf222e}
+    html[data-theme="light"] .kpi-card.kpi-blue .kpi-value{color:#0969da}
+    html[data-theme="light"] .kpi-card.kpi-gold .kpi-value{color:#b45309}
+    html[data-theme="light"] .totals-row td{background:#ddf4ff!important;color:#0550ae;border-top-color:#0969da}
+    html[data-theme="light"] #error-box{background:#ffebe9;border-color:#ff8182;color:#cf222e}
+    html[data-theme="light"] footer{color:#57606a}
+    html[data-theme="light"] #dv-loading{color:#57606a}
+    html[data-theme="light"] ::-webkit-scrollbar-track{background:#f6f8fa}
+    html[data-theme="light"] ::-webkit-scrollbar-thumb{background:#d0d7de}
+    html[data-theme="light"] ::-webkit-scrollbar-thumb:hover{background:#b1bac4}
   </style>
 </head>
 <body>
 <header>
   <h1>📊 Exness Dashboard</h1>
   <p>Upload a new PDF statement → get an updated merged Excel instantly</p>
+  <button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()">🌙 Dark</button>
 </header>
 
 <div class="container">
@@ -234,6 +342,7 @@
     <h2>📋 Data View</h2>
     <div class="tab-bar">
       <button class="tab-btn active" onclick="switchTab('tab-summary',this)">📅 Monthly Summary</button>
+      <button class="tab-btn" onclick="switchTab('tab-daily',this)">🗓️ Daily Summary</button>
       <button class="tab-btn" onclick="switchTab('tab-tx',this)">📄 Closed Transactions</button>
       <button class="tab-btn" onclick="switchTab('tab-sym',this)">🏷️ P&amp;L by Symbol</button>
     </div>
@@ -267,6 +376,37 @@
       </div>
       <!-- KPI cards -->
       <div class="kpi-grid" id="kpi-grid"></div>
+    </div>
+
+    <!-- Daily Summary Tab (months collapsible into days) -->
+    <div class="tab-content" id="tab-daily">
+      <div class="daily-toolbar">
+        <button class="daily-btn" onclick="setAllMonths(true)">Expand all</button>
+        <button class="daily-btn" onclick="setAllMonths(false)">Collapse all</button>
+        <span class="daily-hint">Click a month to show or hide its days</span>
+      </div>
+      <div class="data-table-wrap">
+        <table class="data-table summary-table" id="daily-table">
+          <thead>
+            <tr>
+              <th>Month / Day</th>
+              <th class="center-cell">Trades</th>
+              <th class="center-cell">Buy</th>
+              <th class="center-cell">Sell</th>
+              <th class="center-cell">Profitable</th>
+              <th class="center-cell">Loss</th>
+              <th class="center-cell">Win Rate</th>
+              <th class="num-cell">Fees</th>
+              <th class="num-cell">Gross P/L</th>
+              <th class="num-cell">Deposit</th>
+              <th class="num-cell">Withdrawal</th>
+              <th class="num-cell">Net P/L</th>
+              <th class="num-cell">End Balance</th>
+            </tr>
+          </thead>
+          <tbody id="daily-tbody"></tbody>
+        </table>
+      </div>
     </div>
 
     <!-- Closed Transactions Tab -->
@@ -334,6 +474,24 @@
 <footer>Exness Dashboard · localhost only</footer>
 
 <script>
+// ── Theme ─────────────────────────────────────────────────────────────────────
+(function(){
+  const saved=localStorage.getItem('theme')||'dark';
+  document.documentElement.setAttribute('data-theme',saved);
+  document.addEventListener('DOMContentLoaded',()=>updateToggleBtn(saved));
+})();
+function toggleTheme(){
+  const cur=document.documentElement.getAttribute('data-theme')||'dark';
+  const next=cur==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',next);
+  localStorage.setItem('theme',next);
+  updateToggleBtn(next);
+}
+function updateToggleBtn(theme){
+  const btn=document.getElementById('theme-toggle');
+  if(btn)btn.textContent=theme==='dark'?'🌙 Dark':'☀️ Light';
+}
+
 // ── State ─────────────────────────────────────────────────────────────────────
 let pdfFile=null,excelFile=null,hasLatest=false;
 let allTx=[],filteredTx=[],txSort={col:'open_time',dir:'desc'};
@@ -546,6 +704,9 @@ function renderResults(d){
 function renderDataView(d,scrollToView=false){
   try{
   summaryData=[...(d.summary_rows||[])];
+  dailyData=[...(d.daily_rows||[])];
+  collapsedMonths=new Set();
+  renderDailyTable();
   allTx=[...(d.transactions||[])];
   symbolData=[...(d.symbol_rows||[])];
 
@@ -587,6 +748,75 @@ function typeTag(t){
   return`<span class="type-tag type-other">${t}</span>`;
 }
 function plClass(v){return v>0?'val-pos':v<0?'val-neg':'';}
+
+// ── Daily Summary tab (months collapsible into days) ───────────────────────────
+let dailyData=[], collapsedMonths=new Set();
+
+function toggleMonth(m){
+  if(collapsedMonths.has(m))collapsedMonths.delete(m); else collapsedMonths.add(m);
+  renderDailyTable();
+}
+function setAllMonths(expand){
+  collapsedMonths = expand ? new Set() : new Set(dailyData.map(r=>r.month));
+  renderDailyTable();
+}
+function fmtDay(iso){
+  const d=new Date(iso+'T00:00:00');
+  return d.toLocaleDateString('en-IN',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
+}
+function dailyCells(r){
+  const wr=r.win_rate!=null?`${r.win_rate}%`:'—';
+  const wrc=r.win_rate>=60?'val-pos':r.win_rate<40?'val-neg':'';
+  return `
+    <td class="center-cell">${r.total_trades}</td>
+    <td class="center-cell" style="color:#3fb950">${r.buy}</td>
+    <td class="center-cell" style="color:#f85149">${r.sell}</td>
+    <td class="center-cell val-pos">${r.profitable}</td>
+    <td class="center-cell val-neg">${r.loss}</td>
+    <td class="center-cell ${wrc}">${wr}</td>
+    <td class="num-cell val-neg">${fmt(r.fees)}</td>
+    <td class="num-cell ${plClass(r.gross_pl)}">${fmt(r.gross_pl)}</td>
+    <td class="num-cell ${r.deposit?'val-pos':''}">${r.deposit?fmt(r.deposit):'—'}</td>
+    <td class="num-cell ${r.withdrawal?'val-neg':''}">${r.withdrawal?fmt(r.withdrawal):'—'}</td>
+    <td class="num-cell ${plClass(r.net_pl)}">${fmt(r.net_pl)}</td>
+    <td class="num-cell val-blue">${r.end_balance!=null?fmt(r.end_balance):'—'}</td>`;
+}
+function renderDailyTable(){
+  const tbody=document.getElementById('daily-tbody');
+  if(!tbody)return;
+  let rows='';
+  dailyData.forEach(m=>{
+    const open=!collapsedMonths.has(m.month);
+    rows+=`<tr class="daily-month" onclick="toggleMonth('${m.month}')">
+      <td><span class="daily-caret">${open?'▾':'▸'}</span>${m.month}</td>${dailyCells(m)}</tr>`;
+    if(open){
+      m.days.forEach(d=>{
+        rows+=`<tr class="daily-day"><td>${fmtDay(d.day)}</td>${dailyCells(d)}</tr>`;
+      });
+    }
+  });
+  // Grand totals across all months
+  const G={total_trades:0,buy:0,sell:0,profitable:0,loss:0,fees:0,gross_pl:0,deposit:0,withdrawal:0,net_pl:0};
+  dailyData.forEach(m=>{for(let k in G)G[k]+=m[k]||0;});
+  const last=dailyData[dailyData.length-1];
+  const gwr=G.total_trades?((G.profitable/G.total_trades)*100).toFixed(1):0;
+  rows+=`<tr class="totals-row">
+    <td>TOTAL</td>
+    <td class="center-cell">${G.total_trades}</td>
+    <td class="center-cell">${G.buy}</td>
+    <td class="center-cell">${G.sell}</td>
+    <td class="center-cell">${G.profitable}</td>
+    <td class="center-cell">${G.loss}</td>
+    <td class="center-cell">${gwr}%</td>
+    <td class="num-cell">${fmt(G.fees)}</td>
+    <td class="num-cell">${fmt(G.gross_pl)}</td>
+    <td class="num-cell">${fmt(G.deposit)}</td>
+    <td class="num-cell">${G.withdrawal?fmt(G.withdrawal):'—'}</td>
+    <td class="num-cell">${fmt(G.net_pl)}</td>
+    <td class="num-cell">${last&&last.end_balance!=null?fmt(last.end_balance):'—'}</td>
+  </tr>`;
+  tbody.innerHTML=rows;
+}
 
 // ── Summary tab ────────────────────────────────────────────────────────────────
 let _sumSort={col:null,dir:'asc'};

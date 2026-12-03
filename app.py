@@ -449,6 +449,153 @@ def write_summary_sheet(ws, month_order, monthly):
         vc.font=Font(name='Arial',size=10,color=P['RED'] if is_neg else P['DKB'])
         vc.fill=F(bg); vc.alignment=AR; vc.border=B
 
+def get_day(open_time):
+    if not open_time: return ''
+    try:
+        return datetime.datetime.strptime(str(open_time)[:10], "%Y-%m-%d").strftime("%Y-%m-%d")
+    except: return ''
+
+def compute_daily(all_rows, month_order, monthly):
+    """Per-day totals, grouped by month. Returns {month: [(day, stats), ...]} in date order."""
+    def blank():
+        return dict(deposit=0, withdrawal=0, total_trades=0, buy=0, sell=0,
+                    profitable=0, loss=0, fees=0, gross_pl=0, net_pl=0,
+                    total_profit=0, total_loss=0)
+    daily = defaultdict(blank)
+    for row in all_rows:
+        day = get_day(row[3]); ym = get_ym(row[3])
+        if not day or ym not in monthly: continue
+        typ    = str(row[1] or '').lower()
+        comm   = float(row[11] or 0)
+        swap   = float(row[13] or 0)
+        profit = float(row[14] or 0)
+        d = daily[(ym, day)]
+        if typ == 'balance':
+            if profit >= 0: d['deposit']    += profit
+            else:           d['withdrawal'] += abs(profit)
+        else:
+            d['total_trades'] += 1
+            if typ == 'buy':  d['buy']  += 1
+            if typ == 'sell': d['sell'] += 1
+            if profit > 0:
+                d['profitable'] += 1; d['total_profit'] += profit
+            elif profit < 0:
+                d['loss'] += 1;       d['total_loss']   += profit
+            d['fees']     += comm + swap
+            d['gross_pl'] += profit
+            d['net_pl']   += profit + comm + swap
+
+    result = OrderedDict()
+    for m in month_order:
+        running = monthly[m]['carry_fwd']
+        days = []
+        for (ym, day) in sorted(k for k in daily if k[0] == m):
+            d = daily[(ym, day)]
+            d['carry_fwd'] = running
+            running += d['deposit'] - d['withdrawal'] + d['net_pl']
+            d['end_balance'] = running
+            days.append((day, d))
+        result[m] = days
+    return result
+
+def _day_record(s):
+    """Common fields for a month or day row in the UI."""
+    wr = round(s['profitable'] / s['total_trades'] * 100, 1) if s['total_trades'] else None
+    return dict(
+        total_trades=s['total_trades'], buy=s['buy'], sell=s['sell'],
+        profitable=s['profitable'], loss=s['loss'], win_rate=wr,
+        fees=round(s['fees'], 2), gross_pl=round(s['gross_pl'], 2),
+        deposit=round(s['deposit'], 2), withdrawal=round(s['withdrawal'], 2),
+        net_pl=round(s['net_pl'], 2),
+        end_balance=round(s['end_balance'], 2) if 'end_balance' in s else None,
+    )
+
+def build_daily_json(all_rows, month_order, monthly):
+    """Month rows with their day rows nested under 'days' — for the UI's Daily tab."""
+    daily = compute_daily(all_rows, month_order, monthly)
+    out = []
+    for m in month_order:
+        days = [dict(_day_record(ds), day=day) for day, ds in daily.get(m, [])]
+        out.append(dict(_day_record(monthly[m]), month=m, days=days))
+    return out
+
+def write_daily_sheet(ws, month_order, monthly, daily):
+    P  = PALETTE
+    B  = mkbdr('B0B0B0')
+    AC = Alignment(horizontal='center', vertical='center', wrap_text=True)
+    AL = Alignment(horizontal='left', vertical='center')
+    AR = Alignment(horizontal='right', vertical='center')
+
+    start_m = month_order[0] if month_order else ''
+    end_m   = month_order[-1] if month_order else ''
+
+    ws.merge_cells('A1:M2')
+    S(ws['A1'], 'Vanvest Ltd (Vanuatu) — Daily Trading Summary',
+      bold=True, sz=15, fg=P['WHT'], bg=P['NAVY'], al=AC, bd=B)
+    ws.row_dimensions[1].height = 30; ws.row_dimensions[2].height = 5
+    ws.merge_cells('A3:M3')
+    S(ws['A3'], f'Period: {start_m} – {end_m} | Click the +/– buttons at the left to collapse or expand each month',
+      it=True, sz=10, fg=P['DKG'], bg=P['LTB'], al=AC, bd=B)
+    ws.row_dimensions[3].height = 18; ws.row_dimensions[4].height = 8
+
+    hdrs = [('Month / Day',20),('Trades',9),('Buy',8),('Sell',8),('Profitable',11),
+            ('Loss',9),('Win Rate\n(%)',10),('Fees\n(Comm+Swap)',14),('Gross P/L\n(INR)',14),
+            ('Deposit\n(INR)',13),('Withdrawal\n(INR)',13),('Net P/L\n(INR)',14),
+            ('End Balance\n(INR)',15)]
+    ws.row_dimensions[5].height = 34
+    for col, (h, w) in enumerate(hdrs, 1):
+        S(ws.cell(5, col), h, bold=True, sz=10, fg=P['WHT'], bg=P['DKB'], al=AC, bd=B)
+        ws.column_dimensions[get_column_letter(col)].width = w
+
+    # Group day rows under their month; the +/- button sits on the month row.
+    ws.sheet_properties.outlinePr.summaryBelow = False
+    ws.sheet_format.outlineLevelRow = 1
+    ws.freeze_panes = 'A6'
+
+    def plc(v): return (P['GRN'],P['LGN']) if v>0 else ((P['RED'],'FFEBEE') if v<0 else ('000000',P['WHT']))
+
+    def write_line(r, label, s, is_month):
+        bg = P['LTB'] if is_month else P['WHT']
+        sz = 10
+        lab = ws.cell(r, 1)
+        S(lab, label, bold=is_month, sz=sz, fg=P['DKB'] if is_month else '000000',
+          bg=bg, al=AL if is_month else Alignment(horizontal='left', vertical='center', indent=2), bd=B)
+        wr = round(s['profitable']/s['total_trades']*100, 1) if s['total_trades'] else ''
+        wrf = P['GRN'] if isinstance(wr, float) and wr >= 60 else (P['RED'] if isinstance(wr, float) and wr < 40 else P['DKG'])
+        gf, gb = plc(s['gross_pl']); nf_, nb = plc(s['net_pl'])
+        cells = [
+            (2, s['total_trades'], '000000', bg, AC, None),
+            (3, s['buy'], '000000', bg, AC, None),
+            (4, s['sell'], '000000', bg, AC, None),
+            (5, s['profitable'], P['GRN'] if s['profitable'] else P['DKG'], bg, AC, None),
+            (6, s['loss'], P['RED'] if s['loss'] else P['DKG'], bg, AC, None),
+            (7, f"{wr}%" if wr != '' else '', wrf, bg, AC, None),
+            (8, round(s['fees'], 2), P['RED'], bg, AR, '#,##0.00'),
+            (9, round(s['gross_pl'], 2), gf, gb, AR, '#,##0.00'),
+            (10, round(s['deposit'], 2) if s['deposit'] else '', P['GRN'] if s['deposit'] else P['DKG'], bg, AR, '#,##0.00'),
+            (11, round(s['withdrawal'], 2) if s['withdrawal'] else '', P['RED'] if s['withdrawal'] else P['DKG'], bg, AR, '#,##0.00'),
+            (12, round(s['net_pl'], 2), nf_, nb, AR, '#,##0.00'),
+            (13, round(s['end_balance'], 2), P['DKB'], P['MDB'] if is_month else bg, AR, '#,##0.00'),
+        ]
+        for col, val, fg, cbg, al, nf in cells:
+            S(ws.cell(r, col), val, bold=(is_month and col == 13), sz=sz, fg=fg, bg=cbg, al=al, nf=nf, bd=B)
+
+    r = 6
+    for m in month_order:
+        mo = monthly[m]
+        ms = dict(mo)
+        ms['end_balance'] = mo['end_balance']
+        ws.row_dimensions[r].height = 20
+        write_line(r, m, ms, is_month=True)
+        ws.row_dimensions[r].outline_level = 0
+        r += 1
+        for day, ds in daily.get(m, []):
+            label = datetime.datetime.strptime(day, "%Y-%m-%d").strftime("%d %b %Y (%a)")
+            ws.row_dimensions[r].height = 18
+            write_line(r, label, ds, is_month=False)
+            ws.row_dimensions[r].outline_level = 1
+            r += 1
+
 def write_symbol_sheet(ws, all_rows):
     P  = PALETTE; B = mkbdr(); AC = Alignment(horizontal='center', vertical='center')
     sym_data = defaultdict(lambda: {"trades":0,"profit":0.0,"comm":0.0})
@@ -496,12 +643,14 @@ def run_pipeline(pdf_path, excel_path, output_path):
 
     wb_new = Workbook()
     ws_sum = wb_new.active; ws_sum.title = 'Summary'
+    ws_day = wb_new.create_sheet('Daily Summary')
     ws_tx  = wb_new.create_sheet('Closed Transactions')
     ws_sym = wb_new.create_sheet('P&L by Symbol')
 
     write_transactions_sheet(ws_tx, all_rows)
     month_order, monthly = compute_monthly(all_rows)
     write_summary_sheet(ws_sum, month_order, monthly)
+    write_daily_sheet(ws_day, month_order, monthly, compute_daily(all_rows, month_order, monthly))
     write_symbol_sheet(ws_sym, all_rows)
 
     wb_new.save(output_path)
@@ -593,6 +742,7 @@ def run_pipeline(pdf_path, excel_path, output_path):
         'months':         len(month_order),
         # Full data for portal UI
         'summary_rows':   summary_list,
+        'daily_rows':     build_daily_json(all_rows, month_order, monthly),
         'transactions':   tx_list,
         'symbol_rows':    symbol_list,
         'kpis': {
@@ -690,6 +840,7 @@ def load_excel_data(excel_path):
         'months':        len(month_order),
         'transactions':  tx_list,
         'summary_rows':  summary_list,
+        'daily_rows':    build_daily_json(all_rows, month_order, monthly),
         'symbol_rows':   symbol_list,
         'kpis': {
             'total_deposited': round(grand['deposit'],       2),
